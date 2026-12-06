@@ -1,0 +1,23 @@
+# Environment & rahasia (Wajib disembunyikan)
+.env
+.env.*
+
+# Backend (Node.js / TypeScript)
+node_modules/
+dist/
+npm-debug.log*
+
+# Mobile (Flutter)
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+*.iml
+
+# Sistem & Editor
+.DS_Store
+Thumbs.db
+.vscode/
