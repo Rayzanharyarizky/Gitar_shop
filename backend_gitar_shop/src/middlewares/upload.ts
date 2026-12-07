@@ -1,4 +1,5 @@
 import multer from "multer";
+import { NextFunction, Request, Response } from "express";
 
 const storage = multer.memoryStorage();
 
@@ -17,4 +18,27 @@ export const upload = multer({
   },
 });
 
-export const uploadProfileImage = upload.single("image");
+export const uploadImage = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  upload.single("image")(req, res, (error) => {
+    if (!error) {
+      return next();
+    }
+
+    if (
+      error instanceof multer.MulterError &&
+      error.code === "LIMIT_FILE_SIZE"
+    ) {
+      return res.status(413).json({ message: "Ukuran gambar maksimal 2 MB" });
+    }
+
+    return res.status(400).json({
+      message: error instanceof Error ? error.message : "Upload gambar gagal",
+    });
+  });
+};
+
+export const uploadProfileImage = uploadImage;

@@ -20,7 +20,7 @@ import {
   updateOrderStatus,
 } from "../controllers/orderController";
 import { verifyToken, isAdmin } from "../middlewares/auth";
-import { upload, uploadProfileImage } from "../middlewares/upload";
+import { uploadImage, uploadProfileImage } from "../middlewares/upload";
 
 const router = express.Router();
 
@@ -52,14 +52,14 @@ router.post(
   "/guitars",
   verifyToken,
   isAdmin,
-  upload.single("image"),
+  uploadImage,
   addGuitar,
 );
 router.put(
   "/guitars/:id",
   verifyToken,
   isAdmin,
-  upload.single("image"),
+  uploadImage,
   updateGuitar,
 );
 router.delete("/guitars/:id", verifyToken, isAdmin, deleteGuitar);
