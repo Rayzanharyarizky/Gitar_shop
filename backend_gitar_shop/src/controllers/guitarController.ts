@@ -58,7 +58,17 @@ export const getGuitarById = async (req: Request, res: Response) => {
 // Tambah Gitar (Hanya Admin)
 export const addGuitar = async (req: Request, res: Response) => {
   try {
-    const validatedData = guitarSchema.parse(req.body);
+    const validation = guitarSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({
+        message: "Data gitar tidak valid",
+        errors: validation.error.issues.map(({ path, message }) => ({
+          path,
+          message,
+        })),
+      });
+    }
+    const validatedData = validation.data;
     let imageUrl = null;
 
     // Upload ke Cloudinary menggunakan memory buffer
@@ -72,12 +82,13 @@ export const addGuitar = async (req: Request, res: Response) => {
     }
 
     await db.query(
-      "INSERT INTO guitars (name, category_id, price, stock, description, image_url) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT INTO guitars (name, category_id, price, stock, specifications, description, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)",
       [
         validatedData.name,
         validatedData.category_id,
         validatedData.price,
         validatedData.stock,
+        validatedData.specifications,
         validatedData.description,
         imageUrl,
       ],
@@ -85,7 +96,7 @@ export const addGuitar = async (req: Request, res: Response) => {
 
     res.status(201).json({ message: "Gitar berhasil ditambahkan" });
   } catch (error) {
-    res.status(400).json({ message: "Validasi gagal / Error", error });
+    res.status(500).json({ message: "Gagal menambahkan gitar", error });
   }
 };
 
